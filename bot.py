@@ -1,7 +1,8 @@
-"""Urdu / Roman Urdu / English chatbot: intent model + Wikipedia + optional open-source LLM."""
+"""Urdu / Roman Urdu / English chatbot: intent model + Gemini + Wikipedia + optional open-source LLM."""
 import os, re
 import pandas as pd
 import requests
+import streamlit as st
 from sklearn.base import clone
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -14,6 +15,7 @@ from sklearn.svm import LinearSVC
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THRESHOLD = 0.75
+GEMINI_MODEL = "gemini-3.8-flash"
 
 ROMAN_FIX = {"kia": "kya", "ha": "hai", "hy": "hai", "h": "hai", "nam": "naam",
              "mein": "main", "kon": "kaun", "hal": "haal", "thik": "theek"}
@@ -74,6 +76,19 @@ class Bot:
         score = float(cosine_similarity(self.model[0].transform([q]), self.matrix[same]).max())
         return intent, score
 
+    def gemini(self, text):
+        try:
+            from google import genai
+            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents="You are a helpful assistant. Reply in the same language and script "
+                         "as the user: Urdu, Roman Urdu or English.\n\nUser: " + text)
+            return response.text
+        except Exception as e:
+            print("Gemini error:", e)  # Manage app > logs mein nazar aayega
+            return None
+
     def llm(self, text):
         if os.getenv("USE_LLM") != "1":
             return None
@@ -111,7 +126,9 @@ class Bot:
         intent, score = self.predict(text)
         if score >= THRESHOLD:
             return self.answers.loc[intent, lang], "dataset"
-        for fn, src in ((lambda: self.llm(text), "llm"), (lambda: self.wikipedia(text, lang), "wikipedia")):
+        for fn, src in ((lambda: self.gemini(text), "llm"),
+                        (lambda: self.llm(text), "llm"),
+                        (lambda: self.wikipedia(text, lang), "wikipedia")):
             ans = fn()
             if ans:
                 return ans, src
