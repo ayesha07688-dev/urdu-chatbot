@@ -15,7 +15,7 @@ from sklearn.svm import LinearSVC
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THRESHOLD = 0.75
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
 
 ROMAN_FIX = {"kia": "kya", "ha": "hai", "hy": "hai", "h": "hai", "nam": "naam",
              "mein": "main", "kon": "kaun", "hal": "haal", "thik": "theek"}
@@ -78,16 +78,27 @@ class Bot:
 
     def gemini(self, text):
         try:
-            from google import genai
-            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
-            response = client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents="You are a helpful assistant. Reply in the same language and script "
-                         "as the user: Urdu, Roman Urdu or English.\n\nUser: " + text)
-            return response.text
-        except Exception as e:
-            print("Gemini error:", e)  # Manage app > logs mein nazar aayega
-            return None
+            key = st.secrets["GEMINI_API_KEY"].strip()
+        except Exception:
+            return "Gemini error: Streamlit Secrets mein GEMINI_API_KEY nahi mili."
+        prompt = ("You are a helpful assistant. Reply in the same language and script "
+                  "as the user: Urdu, Roman Urdu or English.\n\nUser: " + text)
+        error = ""
+        for model in GEMINI_MODELS:  # aik model na chale to agla
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": key},
+                    json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=60)
+                data = r.json()
+                if r.ok:
+                    parts = data["candidates"][0]["content"]["parts"]
+                    return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+                error = f"{r.status_code}: {data['error']['message']}"
+            except Exception as e:
+                error = str(e)
+        print("Gemini error:", error)
+        return f"Gemini error: {error}"
 
     def llm(self, text):
         if os.getenv("USE_LLM") != "1":
