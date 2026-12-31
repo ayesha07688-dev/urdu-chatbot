@@ -74,7 +74,7 @@ with tab_chat:
 with tab_dash:
     ev = load_eval()
     d = bot.data
-    st.header("Performance Dashboard")
+    st.header("Performance Dashboard System")
     st.write("Overview of the dataset, model quality and live usage.")
 
     precision, recall, f1, _ = precision_recall_fscore_support(
