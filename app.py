@@ -34,7 +34,7 @@ st.session_state.setdefault("times", [])     # response time in seconds
 ICON = {"dataset": "🧠 Trained model", "llm": "✨ AI model", "wikipedia": "📖 Wikipedia", "unknown": "❓ Unknown"}
 
 with st.sidebar:
-    st.title("🤖 Urdu AI Chatbot")
+    st.title("🤖 Urdu AI Chatbot System")
     st.caption("Urdu • Roman Urdu • English")
     use_llm = st.checkbox("Open-source AI model (Qwen) use karein", value=os.getenv("USE_LLM") == "1",
                           help="Sirf GPU / Colab / bari RAM wali machine par chalta hai")
