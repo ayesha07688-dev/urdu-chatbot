@@ -100,7 +100,7 @@ with tab_dash:
                                           wedgeprops={"width": 0.45})
         st.pyplot(fig)
     with b:
-        st.subheader("Model comparison")
+        st.subheader("Model comparison system")
         scores = pd.Series(ev["models"]) * 100
         st.bar_chart(scores, color=GREEN)
         st.success(f"Highest test accuracy: {scores.idxmax()} ({scores.max():.1f}%)")
