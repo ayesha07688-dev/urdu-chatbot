@@ -7,7 +7,7 @@ from sklearn.metrics import ConfusionMatrixDisplay, classification_report, preci
 
 from bot import Bot, THRESHOLD, clean, language
 
-st.set_page_config(page_title=" My Urdu Chatbot", page_icon="🤖", layout="wide")
+st.set_page_config(page_title=" Urdu Chatbot", page_icon="🤖", layout="wide")
 
 GREEN = "#0F6B4F"
 st.markdown(f"""<style>
